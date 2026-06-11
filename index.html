@@ -1,193 +1,920 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>纳斯达克100 风险测温工具</title>
-<!-- 纯静态文件，可部署到 Vercel / Cloudflare Pages / GitHub Pages -->
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0B1120;--card:#1A2332;--text:#E8EDF5;--sec:#8899AA;--muted:#556677;--bd:rgba(100,120,140,0.15);--green:#22C55E;--yellow:#EAB308;--orange:#F97316;--red:#EF4444;--blue:#3B82F6;--gold:#D4A84B;font-size:14px}
-body{font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
-.app{max-width:1100px;margin:0 auto;padding:20px 16px 30px}
-.err{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center;gap:16px;padding:40px}
-.err-icon{font-size:48px}.err-t{font-size:22px;font-weight:700;color:var(--red)}.err-d{font-size:14px;color:var(--sec);max-width:500px;line-height:1.6}
-.btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{opacity:.85}
-.hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:4px}
-.hl{display:flex;align-items:center;gap:10px}.ht{font-size:18px;font-weight:700}.hs{font-size:12px;color:var(--muted);margin-top:2px}
-.ut{font-size:11px;color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.st{display:inline-flex;padding:2px 8px;border-radius:4px;font-size:10px;background:rgba(59,130,246,0.12);color:var(--blue)}
-.gc{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 20px;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:20px}
-.gd{font-size:13px;color:var(--sec);text-align:center;max-width:420px}
-.sr{display:flex;width:100%;max-width:460px;gap:3px;margin-top:6px}
-.si{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
-.sb{width:100%;height:5px;border-radius:3px;opacity:.7}
-.stx{font-size:10px;font-weight:600;opacity:.85}
-.stl{font-size:17px;font-weight:700;margin-bottom:10px}
-.cds{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:22px}
-.cd{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:5px}
-.ct{font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.3px;text-transform:uppercase}
-.cv{font-size:22px;font-weight:700;letter-spacing:-.5px}
-.cch{font-size:13px;font-weight:600}
-.cf{font-size:10px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
-.cs{color:var(--blue);text-decoration:none;font-size:10px}
-.pg{display:flex;gap:12px;margin-top:4px}
-.pb{flex:1;display:flex;flex-direction:column;gap:1px}
-.pl{font-size:10px;color:var(--muted)}.pv{font-size:14px;font-weight:700}.pp{font-size:12px;color:var(--blue);font-weight:600}
-.fc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:18px}
-.fl{display:flex;flex-direction:column;gap:12px}
-.f1{display:flex;justify-content:space-between;align-items:center}
-.fi{display:flex;align-items:center;gap:7px}
-.fn{font-size:14px;font-weight:600}
-.fw{font-size:10px;color:var(--muted);background:rgba(100,120,140,0.12);padding:2px 7px;border-radius:4px}
-.fsc{display:flex;align-items:center;gap:5px}
-.fsv{font-size:18px;font-weight:700;min-width:28px;text-align:right}
-.fsep{font-size:10px;color:var(--muted)}
-.fsw{font-size:18px;font-weight:700;min-width:28px;text-align:right}
-.fb{width:100%;height:4px;background:rgba(100,120,140,0.1);border-radius:2px;overflow:hidden;margin:5px 0}
-.ff{height:100%;border-radius:2px;transition:width .6s}
-.fd{font-size:10px;color:var(--muted)}
-.ftr{text-align:center;padding:20px 0;display:flex;flex-direction:column;gap:3px}
-.ft{font-size:11px;color:var(--muted)}
-@media(max-width:480px){.app{padding:14px 10px}.ht{font-size:15px}.cds{grid-template-columns:1fr}.gc{padding:20px 14px}}
-@media(min-width:768px){.cds{grid-template-columns:repeat(4,1fr)}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>纳斯达克100 风险温度监视器</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --bg: #080b10;
+      --panel: #101722;
+      --panel-2: #141e2b;
+      --line: rgba(160, 176, 195, .16);
+      --text: #eef3f8;
+      --sub: #9aa8b7;
+      --muted: #657384;
+      --green: #24d18c;
+      --blue: #58a6ff;
+      --yellow: #f2c94c;
+      --orange: #ff8a3d;
+      --red: #ff5f66;
+      --violet: #b58cff;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .32);
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(88, 166, 255, .18), transparent 28rem),
+        linear-gradient(135deg, #080b10 0%, #0d1118 52%, #11131a 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    .app {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0 36px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .mark {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(88, 166, 255, .36);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(88, 166, 255, .22), rgba(36, 209, 140, .1));
+      box-shadow: inset 0 0 20px rgba(88, 166, 255, .14);
+      color: var(--blue);
+      font-weight: 800;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(16, 23, 34, .72);
+      color: var(--sub);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(36, 209, 140, .12);
+    }
+    .refresh {
+      height: 34px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 8px;
+      background: #eef3f8;
+      color: #0b1119;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .refresh:disabled { opacity: .58; cursor: wait; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      background: rgba(16, 23, 34, .78);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .main {
+      padding: 18px;
+      min-height: 310px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+    }
+    .price-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-weight: 700;
+    }
+    .price {
+      margin-top: 4px;
+      font-size: 44px;
+      line-height: 1;
+      font-weight: 820;
+      letter-spacing: 0;
+    }
+    .change {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 720;
+    }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+    .temperature {
+      text-align: right;
+      min-width: 170px;
+    }
+    .temp-value {
+      font-size: 34px;
+      font-weight: 820;
+      line-height: 1;
+      margin-top: 4px;
+    }
+    .temp-title {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 720;
+    }
+    .gauge {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green), var(--yellow), var(--orange), var(--red));
+      position: relative;
+      overflow: visible;
+      margin: 14px 4px 6px;
+    }
+    .needle {
+      position: absolute;
+      top: -5px;
+      width: 3px;
+      height: 22px;
+      border-radius: 3px;
+      background: #fff;
+      box-shadow: 0 0 0 5px rgba(255, 255, 255, .12);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .chart-wrap {
+      min-height: 145px;
+      border: 1px solid rgba(160, 176, 195, .1);
+      border-radius: 8px;
+      background: rgba(5, 9, 14, .28);
+      padding: 8px;
+    }
+    svg { display: block; width: 100%; height: 150px; overflow: visible; }
+    .axis { color: rgba(154, 168, 183, .28); }
+    .chart-line { fill: none; stroke: var(--blue); stroke-width: 2.6; }
+    .chart-area { fill: url(#area); opacity: .72; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+    .stat {
+      padding: 11px;
+      border: 1px solid rgba(160, 176, 195, .12);
+      border-radius: 8px;
+      background: rgba(20, 30, 43, .68);
+      min-width: 0;
+    }
+    .stat .v {
+      margin-top: 5px;
+      font-size: 18px;
+      font-weight: 780;
+      white-space: nowrap;
+    }
+    .side {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      align-content: start;
+    }
+    .meter-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .score-list {
+      display: grid;
+      gap: 9px;
+    }
+    .factor {
+      display: grid;
+      grid-template-columns: 88px 1fr 42px;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(160, 176, 195, .13);
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--blue);
+      width: 0%;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .section {
+      padding: 14px;
+    }
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 0;
+      text-align: right;
+      border-bottom: 1px solid rgba(160, 176, 195, .1);
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 720;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .note {
+      color: var(--sub);
+      font-size: 12px;
+      line-height: 1.7;
+      margin: 0;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(160, 176, 195, .14);
+      background: rgba(160, 176, 195, .08);
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .loading, .error {
+      padding: 38px 18px;
+      text-align: center;
+      color: var(--sub);
+    }
+    .error strong { color: var(--red); display: block; margin-bottom: 8px; }
+    @media (max-width: 900px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .temperature { text-align: left; }
+    }
+    @media (max-width: 560px) {
+      .app { width: min(100% - 18px, 1180px); padding-top: 14px; }
+      .topbar { align-items: flex-start; }
+      .actions { justify-content: flex-start; width: 100%; }
+      .price { font-size: 36px; }
+      .main { padding: 14px; }
+      .factor { grid-template-columns: 74px 1fr 38px; }
+      th, td { font-size: 12px; }
+    }
+  </style>
 </head>
 <body>
-<div class="app" id="app"></div>
-<script>
-// ====== 权重配置（VXN 为主、VIX 为辅）=======
-const W={vxn:0.40,ndxPe:0.30,aiPe:0.20,vix:0.07,trend:0.03};
-const LV=[
-  {c:'#22C55E',l:'安全',  min:0, max:30, d:'风险低，市场情绪与估值均处于合理水位'},
-  {c:'#EAB308',l:'需注意',min:31,max:55, d:'中性偏谨慎，指标出现小幅异动'},
-  {c:'#F97316',l:'风险',  min:56,max:75, d:'风险偏高，恐慌情绪/估值明显抬升'},
-  {c:'#EF4444',l:'危险',  min:76,max:100,d:'高风险，恐慌浓烈、估值处历史高位'},
-];
-const fmt=(n,d=2)=>n?.toLocaleString?.('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})??'--';
-const cc=c=>c>=0?'#EF4444':'#22C55E';
-const ca=c=>c>=0?'▲':'▼';
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">NQ</div>
+        <div>
+          <h1>纳斯达克100 风险温度监视器</h1>
+          <div class="subtitle">NDX 趋势、波动率、回撤与关键点位</div>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="pill"><span class="dot"></span><span id="source">等待数据</span></span>
+        <span class="pill" id="updated">--</span>
+        <button class="refresh" id="refresh">刷新</button>
+      </div>
+    </header>
 
-// ====== 多代理容灾获取 Yahoo Finance 数据 ======
-const PROXIES=[
-  url=>`https://corsproxy.io/?${encodeURIComponent(url)}`,
-  url=>`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-  url=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
-];
+    <div id="root" class="loading panel">正在加载市场数据...</div>
+  </main>
 
-async function fetchProxied(url){
-  for(const proxy of PROXIES){
-    try{
-      const r=await fetch(proxy(url));
-      if(!r.ok)continue;
-      const t=await r.text();
-      // 验证是否是有效 JSON
-      try{return JSON.parse(t);}catch(e){continue}
-    }catch(e){continue}
-  }
-  throw new Error('所有数据源均不可用');
-}
+  <script>
+    const SYMBOLS = {
+      ndx: "^NDX",
+      vix: "^VIX",
+      vxn: "^VXN"
+    };
 
-async function fetchYahoo(symbol){
-  const url=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=5d`;
-  const j=await fetchProxied(url);
-  if(!j.chart?.result?.[0])throw new Error(symbol+' 无数据');
-  const m=j.chart.result[0].meta;
-  const q=j.chart.result[0].indicators?.quote?.[0]||{};
-  const closes=(q.close||[]).filter(c=>c!==null);
-  const ts=(j.chart.result[0].timestamp||[]).filter((_,i)=>q.close?.[i]!==null);
-  return{
-    price:m.regularMarketPrice,
-    prevClose:m.previousClose||m.chartPreviousClose,
-    history:closes.map((c,i)=>({price:c,time:ts[i]?new Date(ts[i]*1000).toISOString():null})),
-  };
-}
+    const STOOQ = {
+      ndx: "^ndx",
+      vix: "^vix",
+      vxn: "^vxn"
+    };
 
-function validate(sym,p){
-  if(!p||p<=0)throw new Error(`无效价格`);
-  if(sym==='NDX'&&(p<20000||p>35000))throw new Error(`NDX 数据异常:${p}(正常20000-35000)`);
-  if((sym==='VIX'||sym==='VXN')&&(p<10||p>80))throw new Error(`${sym} 数据异常:${p}(正常10-80)`);
-}
+    const SNAPSHOT = {
+      source: "内置快照: Yahoo / Nasdaq / Cboe / FRED / Barchart",
+      generatedAt: "2026-06-11T07:00:00-04:00",
+      ndx: {
+        price: 28508.03,
+        prev: 29084.50,
+        dayHigh: 29212.38,
+        dayLow: 28462.92,
+        history: [
+          ["2026-04-10", 25165.06, 25226.06, 25057.65, 25116.34],
+          ["2026-04-13", 25069.07, 25387.69, 24999.20, 25383.72],
+          ["2026-04-14", 25514.55, 25842.00, 25514.55, 25842.00],
+          ["2026-04-15", 25859.19, 26214.57, 25828.76, 26204.58],
+          ["2026-04-16", 26256.88, 26400.52, 26113.65, 26333.00],
+          ["2026-04-17", 26551.16, 26719.56, 26481.24, 26672.43],
+          ["2026-04-20", 26662.32, 26670.11, 26412.52, 26590.34],
+          ["2026-04-21", 26658.85, 26730.64, 26405.30, 26479.47],
+          ["2026-04-22", 26715.92, 26942.13, 26662.88, 26937.27],
+          ["2026-04-23", 26844.61, 27007.87, 26540.32, 26782.62],
+          ["2026-04-24", 27082.42, 27314.21, 26986.39, 27303.67],
+          ["2026-04-27", 27278.28, 27315.23, 27158.87, 27305.68],
+          ["2026-04-28", 26988.77, 27115.77, 26877.59, 27029.01],
+          ["2026-04-29", 27069.36, 27199.73, 26995.38, 27186.99],
+          ["2026-04-30", 27328.99, 27488.03, 27029.41, 27452.12],
+          ["2026-05-01", 27508.57, 27787.12, 27501.43, 27710.36],
+          ["2026-05-04", 27625.79, 27822.37, 27504.09, 27651.82],
+          ["2026-05-05", 27895.05, 28065.63, 27844.23, 28015.06],
+          ["2026-05-06", 28234.02, 28608.68, 28208.23, 28599.17],
+          ["2026-05-07", 28612.54, 28825.52, 28440.05, 28563.95],
+          ["2026-05-08", 28768.12, 29234.99, 28751.22, 29234.99],
+          ["2026-05-11", 29185.83, 29372.43, 29143.20, 29320.66],
+          ["2026-05-12", 29067.36, 29188.07, 28628.64, 29064.80],
+          ["2026-05-13", 29159.95, 29452.26, 28968.56, 29366.94],
+          ["2026-05-14", 29372.65, 29678.89, 29350.10, 29580.30],
+          ["2026-05-15", 29191.36, 29387.44, 28991.42, 29125.20],
+          ["2026-05-18", 29246.20, 29250.15, 28717.57, 28994.37],
+          ["2026-05-19", 28795.02, 29031.92, 28567.16, 28818.84],
+          ["2026-05-20", 29006.57, 29301.28, 28919.44, 29297.70],
+          ["2026-05-21", 29150.13, 29463.49, 29040.04, 29357.27],
+          ["2026-05-22", 29476.29, 29663.89, 29423.63, 29481.64],
+          ["2026-05-26", 29854.58, 30044.49, 29753.09, 30001.32],
+          ["2026-05-27", 30081.28, 30099.79, 29808.89, 29973.57],
+          ["2026-05-28", 30030.63, 30263.19, 29848.75, 30223.89],
+          ["2026-05-29", 30333.86, 30470.03, 30210.01, 30333.18],
+          ["2026-06-01", 30295.25, 30633.55, 30241.20, 30513.86],
+          ["2026-06-02", 30471.61, 30670.11, 30372.96, 30660.60],
+          ["2026-06-03", 30730.10, 30762.20, 30441.80, 30571.24],
+          ["2026-06-04", 30174.59, 30541.43, 30092.24, 30407.81],
+          ["2026-06-05", 29992.37, 30051.08, 28929.88, 28957.60],
+          ["2026-06-08", 29482.19, 29697.90, 29294.02, 29414.26],
+          ["2026-06-09", 29647.34, 29805.30, 28196.90, 29084.50],
+          ["2026-06-10", 28893.82, 29212.38, 28462.92, 28508.03]
+        ]
+      },
+      vix: 20.92,
+      vxn: 32.68
+    };
 
-function calcRisk(ndx,vix,vxn){
-  const pe=35+(ndx.price-29000)/29000*5;
-  const pp=pe>40?90:pe>35?75:pe>30?55:pe>25?35:15;
-  const f={
-    vxn:Math.round(Math.max(0,Math.min(100,(vxn.price-15)*2.0))),
-    ndxPe:Math.round(Math.max(0,Math.min(100,pp))),
-    aiPe:Math.round(Math.max(0,Math.min(100,pp*0.8))),
-    vix:Math.round(Math.max(0,Math.min(100,(vix.price-10)*2.5))),
-    trend:Math.round(Math.max(0,Math.min(100,50-ndx.changePercent*20))),
-  };
-  const t=Math.round(f.vxn*W.vxn+f.ndxPe*W.ndxPe+f.aiPe*W.aiPe+f.vix*W.vix+f.trend*W.trend);
-  const l=LV.find(x=>t>=x.min&&t<=x.max)||LV[3];
-  return{t,level:l,factors:f,weights:W,pe,pp};
-}
+    const root = document.getElementById("root");
+    const refreshBtn = document.getElementById("refresh");
+    const updated = document.getElementById("updated");
+    const sourceEl = document.getElementById("source");
 
-function nowStr(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;}
+    const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+    const pctFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
 
-function trendSvg(arr,c){
-  if(!arr||arr.length<2)return'';
-  const vals=arr.map(v=>v.price??v),mn=Math.min(...vals),mx=Math.max(...vals),rg=mx-mn||1;
-  const pts=vals.map((v,i)=>({x:4+(i/(vals.length-1))*152,y:34-((v-mn)/rg)*30}));
-  const d=pts.map((p,i)=>`${i===0?'M':'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  const lx=pts[pts.length-1].x,ly=pts[pts.length-1].y;
-  return`<svg width="160" height="38" viewBox="0 0 160 38"><path d="${d} L 156,38 L 4,38 Z" fill="${c}" opacity=".08"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><circle cx="${lx}" cy="${ly}" r="2.5" fill="${c}"/></svg>`;
-}
+    refreshBtn.addEventListener("click", load);
+    load();
 
-async function load(){
-  document.getElementById('app').innerHTML='<div class="err"><div class="err-icon">⏳</div><div class="err-t">加载中...</div><div class="err-d">正在获取实时行情</div></div>';
-  try{
-    const [a,b,c]=await Promise.all([fetchYahoo('^NDX'),fetchYahoo('^VIX'),fetchYahoo('^VXN')]);
-    validate('NDX',a.price);validate('VIX',b.price);validate('VXN',c.price);
-    const ndx={price:a.price,prevClose:a.prevClose,change:+(a.price-a.prevClose).toFixed(2),changePercent:+((a.price-a.prevClose)/a.prevClose*100).toFixed(2),history:a.history};
-    const vix={price:b.price,prevClose:b.prevClose,change:+(b.price-b.prevClose).toFixed(2),changePercent:+((b.price-b.prevClose)/b.prevClose*100).toFixed(2)};
-    const vxn={price:c.price,prevClose:c.prevClose,change:+(c.price-c.prevClose).toFixed(2),changePercent:+((c.price-c.prevClose)/c.prevClose*100).toFixed(2),history:c.history};
-    const risk=calcRisk(ndx,vix,vxn);
-    render(ndx,vix,vxn,risk);
-  }catch(e){
-    document.getElementById('app').innerHTML=`<div class="err"><div class="err-icon">⚠️</div><div class="err-t">数据获取失败</div><div class="err-d">${e.message||'请检查网络或稍后重试'}</div><button class="btn" onclick="load()">⟳ 重新加载</button></div>`;
-  }
-}
+    async function load() {
+      refreshBtn.disabled = true;
+      root.className = "loading panel";
+      root.textContent = "正在加载市场数据...";
 
-function render(ndx,vix,vxn,risk){
-  const ut=nowStr(),l=risk.level;
-  document.getElementById('app').innerHTML=`
-<div class="hd"><div class="hl"><span style="font-size:22px">🔬</span><div><div class="ht">纳斯达克100 · 风险测温</div><div class="hs">VXN主指标 · 五因子加权模型</div></div></div><button class="btn" onclick="load()">⟳ 刷新</button></div>
-<div class="ut"><span>更新至 ${ut}</span><span class="st">Yahoo Finance</span><span class="st" style="background:rgba(212,168,75,0.12);color:var(--gold)">VXN 核心 · VIX 辅助</span></div>
-<div class="gc">
-<svg width="280" height="240" viewBox="0 0 280 240">
-<path d="M 30 200 A 120 120 0 1 1 250 200" fill="none" stroke="rgba(100,120,140,0.12)" stroke-width="18" stroke-linecap="round"/>
-<path d="M 30 200 A 120 120 0 1 1 250 200" fill="none" stroke="${l.c}" stroke-width="18" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="${(282.7*(1-risk.t/100)).toFixed(1)}" style="filter:drop-shadow(0 0 6px ${l.c}40)"/>
-<text x="140" y="120" text-anchor="middle" fill="${l.c}" font-size="72" font-weight="700">${risk.t}</text>
-<text x="140" y="155" text-anchor="middle" fill="var(--muted)" font-size="16">综合风险温度</text>
-<rect x="100" y="170" width="80" height="26" rx="13" fill="${l.c}" opacity=".15"/>
-<text x="140" y="188" text-anchor="middle" fill="${l.c}" font-size="14" font-weight="600">${l.l}</text>
-${[0,25,50,75,100].map(v=>{const a=-225+(v/100)*270,r=a*Math.PI/180;return'<line x1="'+(140+110*Math.cos(r)).toFixed(1)+'" y1="'+(200+110*Math.sin(r)).toFixed(1)+'" x2="'+(140+100*Math.cos(r)).toFixed(1)+'" y2="'+(200+100*Math.sin(r)).toFixed(1)+'" stroke="var(--muted)" stroke-width="1.5" opacity=".5"/><text x="'+(140+125*Math.cos(r)).toFixed(1)+'" y="'+(200+125*Math.sin(r)+4).toFixed(1)+'" text-anchor="middle" fill="var(--muted)" font-size="10" opacity=".7">'+v+'</text>';}).join('')}
-</svg>
-<div class="gd">${l.d}</div>
-<div class="sr">${LV.map(x=>'<div class="si" style="color:'+x.c+'"><div class="sb" style="background:'+x.c+'"></div><span class="stx">'+x.l+'</span></div>').join('')}</div></div>
-<div class="stl">📊 实时行情</div>
-<div class="cds">
-<div class="cd"><div class="ct">纳斯达克100 NDX ⭐</div><div class="cv">${fmt(ndx.price)}</div><span class="cch" style="color:${cc(ndx.changePercent)}">${ca(ndx.changePercent)} ${Math.abs(ndx.changePercent).toFixed(2)}%</span><div class="cf"><span>${ut}</span><a href="https://finance.yahoo.com/quote/%5ENDX/" class="cs" target="_blank">Yahoo ↗</a></div></div>
-<div class="cd"><div class="ct">VXN 波动率（核心指标）</div><div class="cv" style="color:var(--gold)">${vxn.price.toFixed(2)}</div><span class="cch" style="color:${cc(vxn.changePercent)}">${ca(vxn.changePercent)} ${Math.abs(vxn.changePercent).toFixed(2)}%</span>${vxn.history?.length>1?'<div>'+trendSvg(vxn.history,'#D4A84B')+'</div>':''}<div class="cf"><span>${ut}</span><a href="https://finance.yahoo.com/quote/%5EVXN/" class="cs" target="_blank">Yahoo ↗</a></div></div>
-<div class="cd"><div class="ct">VIX 恐慌指数（辅助参考）</div><div class="cv">${vix.price.toFixed(2)}</div><span class="cch" style="color:${cc(vix.changePercent)}">${ca(vix.changePercent)} ${Math.abs(vix.changePercent).toFixed(2)}%</span><div class="cf"><span>${ut}</span><a href="https://finance.yahoo.com/quote/%5EVIX/" class="cs" target="_blank">Yahoo ↗</a></div></div>
-<div class="cd"><div class="ct">PE 估值</div><div class="cv">${risk.pe.toFixed(1)}</div><div><div class="pg"><div class="pb"><span class="pl">纳指PE</span><span class="pv">${risk.pe.toFixed(1)}</span><span class="pp">分位 ${risk.pp}%</span></div><div class="pb"><span class="pl">Forward PE</span><span class="pv">${(risk.pe*0.85).toFixed(1)}</span><span class="pp">实时估算</span></div></div></div><div class="cf"><span>${ut}</span><a href="https://finance.yahoo.com/quote/%5ENDX/key-statistics/" class="cs" target="_blank">Yahoo ↗</a></div></div></div>
-<div class="stl">🧮 因子明细 · 计算依据</div>
-<div class="fc"><div style="font-size:11px;color:var(--muted);margin-bottom:16px;line-height:1.6">综合温度 = <b style="color:var(--gold)">VXN×40%</b> + 纳指PE×30% + AI PE×20% + <span style="color:var(--muted)">VIX×7%</span> + 趋势×3%<br><span style="font-size:10px">VXN 为核心指标（权重40%），VIX 为辅助参考（权重7%）</span></div>
-<div class="fl">${[
-  {k:'vxn',l:'VXN 波动率 ⭐',d:'纳斯达克100专属波动率 · 核心指标 · 40%',hl:true},
-  {k:'ndxPe',l:'纳指PE分位',d:'纳斯达克100市盈率历史分位 · 30%'},
-  {k:'aiPe',l:'AI PE分位',d:'AI科技板块市盈率分位 · 20%'},
-  {k:'vix',l:'VIX 辅助参考',d:'标普500波动率指数 · 辅助指标 · 7%'},
-  {k:'trend',l:'日内趋势',d:'纳斯达克100涨跌幅 · 3%'},
-].map(m=>{const sc=risk.factors[m.k],w=risk.weights[m.k];const lv=[...LV].reverse().find(x=>sc>=x.min);const c=lv?lv.c:'#8899AA';return'<div><div class="f1"><div class="fi"><span class="fn" style="'+(m.hl?'color:var(--gold)':'')+'">'+m.l+'</span><span class="fw">'+(w*100)+'%</span></div><div class="fsc"><span class="fsv" style="color:'+c+'">'+sc+'</span><span class="fsep">×'+(w*100)+'%=</span><span class="fsw" style="color:'+c+'">'+Math.round(sc*w)+'</span></div></div><div class="fb"><div class="ff" style="width:'+sc+'%;background:'+c+'"></div></div><div class="fd">'+m.d+'</div></div>';}).join('')}</div></div>
-<div class="ftr"><div class="ft">数据来源: Yahoo Finance · 纯静态页面 · 可部署到 Vercel/Cloudflare Pages</div><div class="ft">VXN 核心(40%) + VIX 辅助(7%) · 四级风险区间 · PE为估算值</div></div>`;
-}
+      try {
+        const data = await getMarketData();
+        render(data);
+      } catch (error) {
+        root.className = "error panel";
+        root.innerHTML = `<strong>数据加载失败</strong>${escapeHtml(error.message || "请稍后重试")}`;
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
 
-load();
-setInterval(load,60000);
-</script>
+    async function getMarketData() {
+      if (location.protocol === "file:") {
+        return normalizeSnapshot(SNAPSHOT, "本地文件预览使用内置快照");
+      }
+
+      const errors = [];
+      try {
+        return await sameOriginData();
+      } catch (error) {
+        errors.push(`同源快照: ${cleanError(error)}`);
+      }
+
+      try {
+        const [ndx, vix, vxn] = await Promise.all([
+          yahooChart(SYMBOLS.ndx, "6mo"),
+          yahooChart(SYMBOLS.vix, "1mo"),
+          yahooChart(SYMBOLS.vxn, "1mo")
+        ]);
+        return normalizeYahoo(ndx, vix, vxn);
+      } catch (error) {
+        errors.push(`Yahoo: ${cleanError(error)}`);
+      }
+
+      try {
+        const [quotes, history] = await Promise.all([
+          stooqQuotes(),
+          stooqHistory(STOOQ.ndx)
+        ]);
+        return normalizeStooq(quotes, history);
+      } catch (error) {
+        errors.push(`Stooq: ${cleanError(error)}`);
+        const fallback = normalizeSnapshot(SNAPSHOT, "实时源不可用，显示内置快照");
+        fallback.warning = errors.join("；");
+        return fallback;
+      }
+    }
+
+    async function sameOriginData() {
+      const res = await fetch("./market-data.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return normalizeSnapshot(await res.json(), "同源 market-data.json");
+    }
+
+    function normalizeSnapshot(snapshot, sourceLabel) {
+      const history = snapshot.ndx.history.map(row => ({
+        time: new Date(row[0]).getTime(),
+        open: row[1],
+        high: row[2],
+        low: row[3],
+        close: row[4]
+      }));
+      const price = snapshot.ndx.price;
+      const prev = snapshot.ndx.prev;
+      return {
+        source: sourceLabel || snapshot.source,
+        now: new Date(snapshot.generatedAt),
+        warning: snapshot.warning || "",
+        ndx: {
+          price,
+          prev,
+          change: price - prev,
+          changePct: percent(price, prev),
+          dayHigh: snapshot.ndx.dayHigh,
+          dayLow: snapshot.ndx.dayLow,
+          history
+        },
+        vix: snapshot.vix,
+        vxn: snapshot.vxn
+      };
+    }
+
+    async function yahooChart(symbol, range) {
+      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=1d&includePrePost=false`;
+      const json = await fetchJson(url, `Yahoo ${symbol}`);
+      const result = json.chart && json.chart.result && json.chart.result[0];
+      if (!result) throw new Error(`Yahoo ${symbol} 无返回`);
+      return result;
+    }
+
+    function normalizeYahoo(ndx, vix, vxn) {
+      const meta = ndx.meta;
+      const quote = ndx.indicators.quote[0];
+      const closes = quote.close
+        .map((close, i) => ({
+          time: ndx.timestamp[i] * 1000,
+          close,
+          high: quote.high[i],
+          low: quote.low[i],
+          open: quote.open[i]
+        }))
+        .filter(row => Number.isFinite(row.close));
+
+      const last = Number(meta.regularMarketPrice || closes.at(-1).close);
+      const prev = Number(meta.chartPreviousClose || closes.at(-2).close);
+      const dayHigh = Number(meta.regularMarketDayHigh || closes.at(-1).high || last);
+      const dayLow = Number(meta.regularMarketDayLow || closes.at(-1).low || last);
+
+      return {
+        source: "Yahoo Finance: ^NDX / ^VIX / ^VXN",
+        now: new Date((meta.regularMarketTime || Date.now() / 1000) * 1000),
+        ndx: {
+          price: last,
+          prev,
+          change: last - prev,
+          changePct: percent(last, prev),
+          dayHigh,
+          dayLow,
+          history: closes
+        },
+        vix: lastYahooValue(vix),
+        vxn: lastYahooValue(vxn)
+      };
+    }
+
+    function lastYahooValue(result) {
+      const meta = result.meta || {};
+      const close = result.indicators.quote[0].close.filter(Number.isFinite).at(-1);
+      return Number(meta.regularMarketPrice || close);
+    }
+
+    async function stooqQuotes() {
+      const symbols = Object.values(STOOQ).map(encodeURIComponent).join(",");
+      const url = `https://stooq.com/q/l/?s=${symbols}&f=sd2t2ohlcv&h&e=csv`;
+      return parseCsv(await fetchText(url, "Stooq quotes"));
+    }
+
+    async function stooqHistory(symbol) {
+      const url = `https://stooq.com/q/d/l/?s=${encodeURIComponent(symbol)}&i=d`;
+      return parseCsv(await fetchText(url, "Stooq history"));
+    }
+
+    async function fetchJson(url, label) {
+      const text = await fetchText(url, label);
+      try {
+        return JSON.parse(text);
+      } catch (error) {
+        throw new Error(`${label} 返回内容不是 JSON`);
+      }
+    }
+
+    async function fetchText(url, label) {
+      const attempts = [
+        url,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        `https://corsproxy.io/?${encodeURIComponent(url)}`
+      ];
+      const errors = [];
+
+      for (const attempt of attempts) {
+        try {
+          const res = await fetch(attempt, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          if (!text || !text.trim()) throw new Error("empty response");
+          return text;
+        } catch (error) {
+          errors.push(cleanError(error));
+        }
+      }
+
+      throw new Error(`${label} 请求失败：${errors.join(" / ")}`);
+    }
+
+    function normalizeStooq(quotes, history) {
+      const bySymbol = new Map(quotes.map(row => [row.Symbol.toLowerCase(), row]));
+      const ndxQuote = bySymbol.get(STOOQ.ndx);
+      const vixQuote = bySymbol.get(STOOQ.vix);
+      const vxnQuote = bySymbol.get(STOOQ.vxn);
+      if (!ndxQuote || !vixQuote || !vxnQuote) throw new Error("Stooq 未返回完整 NDX/VIX/VXN 数据");
+
+      const closes = history
+        .map(row => ({
+          time: new Date(row.Date).getTime(),
+          open: num(row.Open),
+          high: num(row.High),
+          low: num(row.Low),
+          close: num(row.Close)
+        }))
+        .filter(row => Number.isFinite(row.close))
+        .slice(-130);
+
+      const last = num(ndxQuote.Close);
+      const prev = closes.length > 1 ? closes.at(-2).close : num(ndxQuote.Open);
+      return {
+        source: "Stooq: ^NDX / ^VIX / ^VXN",
+        now: new Date(`${ndxQuote.Date}T${ndxQuote.Time || "16:00:00"}`),
+        ndx: {
+          price: last,
+          prev,
+          change: last - prev,
+          changePct: percent(last, prev),
+          dayHigh: num(ndxQuote.High),
+          dayLow: num(ndxQuote.Low),
+          history: closes
+        },
+        vix: num(vixQuote.Close),
+        vxn: num(vxnQuote.Close)
+      };
+    }
+
+    function render(data) {
+      const ndx = data.ndx;
+      const history = ndx.history;
+      const high = max(history, "high");
+      const low = min(history, "low");
+      const ma20 = average(history.slice(-20).map(x => x.close));
+      const ma50 = average(history.slice(-50).map(x => x.close));
+      const drawdown = percent(ndx.price, high);
+      const reboundFromLow = percent(ndx.price, low);
+      const rangePos = clamp((ndx.price - low) / (high - low || 1), 0, 1);
+      const temp = calcTemperature({ price: ndx.price, high, low, ma20, ma50, vix: data.vix, vxn: data.vxn });
+      const changeClass = ndx.change >= 0 ? "up" : "down";
+      const levels = buildLevels(ndx.price, high, low, ma20, ma50);
+      const factors = temp.factors;
+
+      sourceEl.textContent = data.source;
+      updated.textContent = formatTime(data.now);
+
+      root.className = "";
+      root.innerHTML = `
+        <section class="hero">
+          <div class="panel main">
+            <div class="price-row">
+              <div>
+                <div class="label">NASDAQ-100 INDEX</div>
+                <div class="price">${fmt.format(ndx.price)}</div>
+                <div class="change ${changeClass}">
+                  <span>${ndx.change >= 0 ? "+" : ""}${fmt.format(ndx.change)}</span>
+                  <span>${ndx.changePct >= 0 ? "+" : ""}${pctFmt.format(ndx.changePct)}%</span>
+                </div>
+              </div>
+              <div class="temperature">
+                <div class="label">风险温度</div>
+                <div class="temp-value" style="color:${temp.color}">${Math.round(temp.score)}</div>
+                <div class="temp-title">${temp.label}</div>
+              </div>
+            </div>
+            <div>
+              <div class="gauge"><div class="needle" style="left:${temp.score}%"></div></div>
+              <div class="chart-wrap">${sparkline(history)}</div>
+            </div>
+            <div class="stats">
+              ${stat("VIX", data.vix, volTone(data.vix))}
+              ${stat("VXN", data.vxn, volTone(data.vxn))}
+              ${stat("6月区间位置", `${pctFmt.format(rangePos * 100)}%`, rangePos > .75 ? "up" : rangePos < .25 ? "down" : "")}
+              ${stat("距阶段高点", `${pctFmt.format(drawdown)}%`, drawdown < -8 ? "down" : "")}
+            </div>
+          </div>
+
+          <aside class="panel side">
+            <div class="meter-title">
+              <div>
+                <div class="label">温度构成</div>
+                <strong>趋势 + 波动 + 位置</strong>
+              </div>
+              <span class="tag">${temp.brief}</span>
+            </div>
+            <div class="score-list">
+              ${factor("趋势强度", factors.trend, factorColor(factors.trend))}
+              ${factor("高位拥挤", factors.position, factorColor(factors.position))}
+              ${factor("VIX压力", factors.vix, factorColor(factors.vix))}
+              ${factor("VXN压力", factors.vxn, factorColor(factors.vxn))}
+              ${factor("回撤缓冲", factors.drawdown, factorColor(factors.drawdown))}
+            </div>
+            ${data.warning ? `<p class="note" style="color:var(--orange)">实时接口暂时不可用：${escapeHtml(data.warning)}</p>` : ""}
+            <p class="note">VIX 与 VXN 使用波动率指数本身，不再使用 ETF、期货替代品或估算值。温度越高，代表追高风险越大；温度越低，代表市场已有更多回撤缓冲。</p>
+          </aside>
+        </section>
+
+        <section class="grid">
+          <div class="panel section">
+            <h2>关键点位与正确参考涨跌幅</h2>
+            <table>
+              <thead><tr><th>点位</th><th>数值</th><th>还需</th></tr></thead>
+              <tbody>
+                ${levels.map(level => `
+                  <tr>
+                    <td>${level.name}</td>
+                    <td>${fmt.format(level.value)}</td>
+                    <td class="${level.move >= 0 ? "up" : "down"}">${level.move >= 0 ? "+" : ""}${pctFmt.format(level.move)}%</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel section">
+            <h2>趋势状态</h2>
+            <table>
+              <tbody>
+                <tr><td>20日均线</td><td>${fmt.format(ma20)}</td><td class="${pctToTarget(ma20, ndx.price) >= 0 ? "up" : "down"}">${signedPct(pctToTarget(ma20, ndx.price))}</td></tr>
+                <tr><td>50日均线</td><td>${fmt.format(ma50)}</td><td class="${pctToTarget(ma50, ndx.price) >= 0 ? "up" : "down"}">${signedPct(pctToTarget(ma50, ndx.price))}</td></tr>
+                <tr><td>日内高点</td><td>${fmt.format(ndx.dayHigh)}</td><td>${signedPct(pctToTarget(ndx.dayHigh, ndx.price))}</td></tr>
+                <tr><td>日内低点</td><td>${fmt.format(ndx.dayLow)}</td><td>${signedPct(pctToTarget(ndx.dayLow, ndx.price))}</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel section">
+            <h2>读数解释</h2>
+            <p class="note">${temp.explain}</p>
+            <p class="note" style="margin-top:10px">参考涨跌幅公式已修正为 <strong>(目标点位 / 当前点位 - 1) * 100</strong>。因此 30,000 点相对 28,500 点应显示约 +5.26%，不是 105.26%。</p>
+          </div>
+        </section>
+      `;
+    }
+
+    function buildLevels(price, high, low, ma20, ma50) {
+      const raw = [
+        ["阶段高点", high],
+        ["30,000关口", 30000],
+        ["20日均线", ma20],
+        ["50日均线", ma50],
+        ["-5%回撤", high * .95],
+        ["-10%回撤", high * .90],
+        ["阶段低点", low]
+      ];
+      return raw
+        .filter(([, value]) => Number.isFinite(value))
+        .map(([name, value]) => ({ name, value, move: pctToTarget(value, price) }))
+        .sort((a, b) => b.value - a.value);
+    }
+
+    function calcTemperature(input) {
+      const trend = clamp(50 + percent(input.price, input.ma50) * 4, 0, 100);
+      const position = clamp((input.price - input.low) / (input.high - input.low || 1) * 100, 0, 100);
+      const vix = clamp((input.vix - 12) / 20 * 100, 0, 100);
+      const vxn = clamp((input.vxn - 16) / 24 * 100, 0, 100);
+      const drawdownPct = Math.abs(Math.min(0, percent(input.price, input.high)));
+      const drawdown = clamp(100 - drawdownPct * 8, 0, 100);
+      const score = clamp(trend * .24 + position * .24 + vix * .18 + vxn * .2 + drawdown * .14, 0, 100);
+
+      if (score >= 75) return pack(score, { trend, position, vix, vxn, drawdown }, "高温", "追高风险偏高", "var(--red)", "价格靠近阶段高位且波动率压力不低，适合降低追涨冲动，等待回撤或确认突破。");
+      if (score >= 58) return pack(score, { trend, position, vix, vxn, drawdown }, "偏热", "需要选择点位", "var(--orange)", "指数仍有趋势支撑，但风险补偿一般，关键是观察能否重新站上短期均线并修复波动率。");
+      if (score >= 38) return pack(score, { trend, position, vix, vxn, drawdown }, "中性", "等待方向", "var(--yellow)", "价格处于区间中部，波动率没有给出极端信号，适合用关键支撑和压力位做跟踪。");
+      return pack(score, { trend, position, vix, vxn, drawdown }, "低温", "回撤更充分", "var(--green)", "市场已经释放较多热度，若波动率开始回落且价格企稳，反弹性价比会改善。");
+    }
+
+    function pack(score, factors, label, brief, color, explain) {
+      return { score, factors, label, brief, color, explain };
+    }
+
+    function sparkline(history) {
+      const data = history.slice(-90);
+      const w = 720, h = 150, p = 8;
+      const highs = data.map(d => d.high || d.close);
+      const lows = data.map(d => d.low || d.close);
+      const maxV = Math.max(...highs);
+      const minV = Math.min(...lows);
+      const x = i => p + i * ((w - p * 2) / Math.max(1, data.length - 1));
+      const y = v => h - p - ((v - minV) / (maxV - minV || 1)) * (h - p * 2);
+      const line = data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(d.close).toFixed(1)}`).join(" ");
+      const area = `${line} L${x(data.length - 1).toFixed(1)},${h - p} L${p},${h - p} Z`;
+      const grid = [0.25, 0.5, 0.75].map(v => `<line class="axis" x1="${p}" x2="${w - p}" y1="${h * v}" y2="${h * v}" stroke="currentColor" stroke-width="1"/>`).join("");
+      return `
+        <svg viewBox="0 0 ${w} ${h}" aria-label="NDX 走势">
+          <defs>
+            <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#58a6ff" stop-opacity=".36"/>
+              <stop offset="100%" stop-color="#58a6ff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          ${grid}
+          <path class="chart-area" d="${area}"></path>
+          <path class="chart-line" d="${line}"></path>
+        </svg>
+      `;
+    }
+
+    function stat(name, value, cls = "") {
+      return `<div class="stat"><div class="label">${name}</div><div class="v ${cls}">${typeof value === "number" ? fmt.format(value) : value}</div></div>`;
+    }
+
+    function factor(name, value, color) {
+      return `
+        <div class="factor">
+          <span>${name}</span>
+          <div class="bar"><div class="fill" style="width:${value}%;background:${color}"></div></div>
+          <strong>${Math.round(value)}</strong>
+        </div>
+      `;
+    }
+
+    function factorColor(value) {
+      if (value >= 75) return "var(--red)";
+      if (value >= 58) return "var(--orange)";
+      if (value >= 38) return "var(--yellow)";
+      return "var(--green)";
+    }
+
+    function volTone(value) {
+      if (value >= 30) return "down";
+      if (value <= 15) return "up";
+      return "";
+    }
+
+    function parseCsv(text) {
+      const rows = text.trim().split(/\r?\n/).map(line => line.split(","));
+      const headers = rows.shift();
+      return rows.map(row => Object.fromEntries(headers.map((h, i) => [h, row[i]])));
+    }
+
+    function max(rows, key) {
+      return Math.max(...rows.map(row => row[key]).filter(Number.isFinite));
+    }
+
+    function min(rows, key) {
+      return Math.min(...rows.map(row => row[key]).filter(Number.isFinite));
+    }
+
+    function average(values) {
+      const nums = values.filter(Number.isFinite);
+      return nums.reduce((sum, value) => sum + value, 0) / Math.max(1, nums.length);
+    }
+
+    function pct(value, base) {
+      return base ? (value / base - 1) * 100 : 0;
+    }
+
+    function percent(value, base) {
+      return pct(value, base);
+    }
+
+    function pctToTarget(target, current) {
+      return pct(target, current);
+    }
+
+    function signedPct(value) {
+      return `${value >= 0 ? "+" : ""}${pctFmt.format(value)}%`;
+    }
+
+    function clamp(value, minValue, maxValue) {
+      return Math.max(minValue, Math.min(maxValue, value));
+    }
+
+    function num(value) {
+      return Number(String(value).replace(/,/g, ""));
+    }
+
+    function formatTime(date) {
+      if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "--";
+      return date.toLocaleString("zh-CN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function cleanError(error) {
+      return error && error.message ? error.message : String(error || "unknown error");
+    }
+  </script>
 </body>
 </html>
